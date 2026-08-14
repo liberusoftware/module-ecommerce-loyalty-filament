@@ -1,84 +1,101 @@
-# Ecommerce: Loyalty Filament
+# ecommerce-loyalty-filament
 
-> This optional Filament 5 presentation package presents exactly one independent domain module. It contributes reusable resources, pages, widgets, schemas, tables, infolists, and actions to application-owned panels while delegating authorization, validation, tenancy, persistence, and business rules to the ecommerce-loyalty public boundary. It must
+[![Tests](https://github.com/liberusoftware/module-ecommerce-loyalty-filament/actions/workflows/tests.yml/badge.svg)](https://github.com/liberusoftware/module-ecommerce-loyalty-filament/actions/workflows/tests.yml)
 
-[Software](https://liberusoftware.com) ·
-[Hosting](https://liberuhosting.com) ·
-[Services](https://liberuservices.com) ·
-[Liberu Group](https://liberugroup.com)
+The loyalty desk: a Filament 5 panel over
+[`liberusoftware/ecommerce-loyalty`](https://github.com/liberusoftware/module-ecommerce-loyalty).
 
-![PHP](https://img.shields.io/badge/PHP-8.5-777BB4?logo=php&logoColor=white) ![Laravel](https://img.shields.io/badge/Laravel-13-FF2D20?logo=laravel&logoColor=white) ![Filament](https://img.shields.io/badge/Filament-5-FDAE4B)
-[![Latest release](https://img.shields.io/github/v/release/liberusoftware/module-ecommerce-loyalty-filament?sort=semver)](https://github.com/liberusoftware/module-ecommerce-loyalty-filament/releases/latest) [![Tests](https://github.com/liberusoftware/module-ecommerce-loyalty-filament/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/liberusoftware/module-ecommerce-loyalty-filament/actions/workflows/tests.yml)
+Programmes and what each one owes, a member's standing replayed from the ledger,
+a statement where every debit says which lots it drew from, the rewards a balance
+can be spent on, the promises the merchant has made, and the memberships whose
+ledger cannot be replayed at all.
 
-## Features
+## What it is not
 
-- Fully compatible with **Laravel 13**, **PHP 8.5**, and **Pest 5**.
-- Built following the domain-driven design guidelines of the Liberu architecture.
-- Reusable, presenting a clean public contract and boundaries.
-- Adheres to the strict database, security, and authorization standards of Liberu.
+**There is no balance column and no balance to edit.** A balance in this module
+is a *replay over an ordered, append-only ledger* — points sit in lots, a lot has
+an expiry date, and which lot a redemption consumed decides what is still there
+to expire next month. There is no stored figure in the schema, so there is no
+column on any list here, and nothing anywhere in this panel offers to change one.
+A membership whose ledger cannot be replayed shows **the entries that made the
+replay refuse**, and no number at all — not even zero, because a balance nobody
+could compute rendered as zero is a customer told their points are gone.
+
+**Nothing is created or edited through a Filament form.** The domain publishes
+eight actions and none of them writes a programme, a tier or a reward, so this
+package publishes no create page and no edit page. Every write it does offer is a
+named action calling a published domain action, which is what makes the domain's
+transaction, its membership row lock and its append-only hooks run on the only
+path there is.
+
+**No tier discount and no points multiplier.** A tier confers *standing*, and the
+benefit conferred because of standing is an offer — Promotions shipped in wave 12
+owning offers, and the host binds Loyalty's `IsSubjectInTier` query to Promotions'
+`ResolvesCustomerEligibility` contract. A multiplier is legitimately Loyalty's,
+and the domain deliberately does not ship one, so no field here offers it.
+
+## Screens
+
+| Screen | What it is for |
+| --- | --- |
+| **Programmes** | The rate as two integers, the currency, the timezone days are counted in, the expiry window, the redemption floor and the daily earn cap |
+| **Programme** | Its outstanding liability, with the memberships it could not read named on the face of the figure; its tiers and their qualification rules; its rewards. Runs expiry |
+| **Members** | A directory. No balance column, because there is nothing stored to sort by |
+| **Member** | The replayed balance or the reason there is not one, what expires next, the statement with every debit's lots, the redemptions, the tiers reached. Records goodwill movements and evaluates tiers |
+| **Redemptions** | The promises made. Confirms one was handed over, or reverses it |
+| **Needs reconciliation** | Every ledger in the merchant that will not replay, and the entries that made it refuse |
+
+## Installing
+
+The domain package is not on Packagist, so the host adds the repository entry
+itself:
+
+```json
+"repositories": [
+  { "type": "vcs", "url": "https://github.com/liberusoftware/module-ecommerce-loyalty" },
+  { "type": "vcs", "url": "https://github.com/liberusoftware/module-ecommerce-loyalty-filament" }
+]
+```
+
+```bash
+composer require liberusoftware/ecommerce-loyalty-filament
+```
+
+Nothing boots on install. The module ships no `extra.laravel.providers`, and the
+host's module manager registers the provider only when `ecommerce-loyalty-filament`
+is named in `MODULES_ENABLED`.
+
+## Attaching it
+
+The desk is a plugin the host attaches per panel, so a shopper-facing panel
+simply does not attach it:
+
+```php
+use Filament\Facades\Filament;
+use Liberu\Ecommerce\Loyalty\Filament\LoyaltyPlugin;
+
+$panel->plugin(
+    LoyaltyPlugin::make()
+        ->tenantUsing(fn (): string => (string) Filament::getTenant()?->getKey()),
+);
+```
+
+`tenantUsing()` is optional; without it the panel's own Filament tenant is used.
+There is no fallback to "no tenant": `where('tenant_id', null)` compiles to
+`is null`, which lists exactly the orphan rows a scope exists to hide.
+
+See [`docs/adoption.md`](docs/adoption.md) for the host's side, and
+[`docs/panel.md`](docs/panel.md) for what each screen renders and why.
 
 ## Requirements
 
-- **PHP 8.5**
-- **Composer 2**
-- A supported database (e.g. MySQL, PostgreSQL, SQLite)
+- PHP 8.5
+- Laravel 13
+- Filament `^5.4` — the true floor. `v5.3.0`'s `packages/support/composer.json`
+  caps at `illuminate/contracts: ^11.28|^12.0`, and `v5.4.0` is the first to add
+  `^13.0`. Read from each tag's own manifest rather than from an aggregator's
+  minified index.
 
-## Quick start
+## Licence
 
-To install this package via Composer, run:
-
-```bash
-composer require liberusoftware/module-ecommerce-loyalty-filament
-```
-
-## Documentation
-
-- [Liberu Main Documentation](https://github.com/liberusoftware/documentation)
-- [Architecture & Standards Index](https://github.com/liberusoftware/documentation/tree/main/architecture)
-
-## Related Liberu Projects
-
-| Project | Repository | Purpose |
-| --- | --- | --- |
-| **Boilerplate** | [liberusoftware/boilerplate-laravel](https://github.com/liberusoftware/boilerplate-laravel) | Shared Laravel application foundation and reference composition |
-| **CMS** | [liberu-cms/cms-laravel](https://github.com/liberu-cms/cms-laravel) | Structured content, publishing, media, multisite, and headless delivery |
-| **CRM** | [liberu-crm/crm-laravel](https://github.com/liberu-crm/crm-laravel) | Customer data, sales, marketing, service, and customer success |
-| **Billing** | [liberu-billing/billing-laravel](https://github.com/liberu-billing/billing-laravel) | Products, subscriptions, invoicing, payments, and provisioning |
-| **Accounting** | [liberu-accounting/accounting-laravel](https://github.com/liberu-accounting/accounting-laravel) | Ledgers, banking, tax, expenses, close, and financial reporting |
-| **Ecommerce** | [liberu-ecommerce/ecommerce-laravel](https://github.com/liberu-ecommerce/ecommerce-laravel) | Catalog, checkout, orders, fulfillment, returns, B2B, and omnichannel commerce |
-| **Control Panel** | [liberu-control-panel/control-panel-laravel](https://github.com/liberu-control-panel/control-panel-laravel) | Hosting, infrastructure, DNS, mail, databases, backups, and security operations |
-| **Automation** | [liberu-automation/automation-laravel](https://github.com/liberu-automation/automation-laravel) | Governed workflows, provider-neutral AI, approvals, and connectors |
-
-## Security
-
-Please do not report security vulnerabilities through public GitHub issues.
-Follow our [Security Policy](https://github.com/liberusoftware/documentation/blob/main/architecture/SECURITY.md) for private reporting and supported versions.
-
-## License
-
-This project is open-source software. You may use, modify, and distribute it
-under the terms described in [LICENSE.md](LICENSE.md).
-
-The linked license text is authoritative; this summary is not legal advice.
-
-## Feedback and contributing
-
-Feedback and contributions are welcome. You can help by reporting reproducible
-bugs, proposing focused enhancements, improving documentation or translations,
-and submitting tested code changes.
-
-Before contributing, please read [CONTRIBUTING.md](https://github.com/liberusoftware/documentation/blob/main/standards/CONTRIBUTING.md) and our
-[Code of Conduct](https://github.com/liberusoftware/documentation/blob/main/architecture/CODE_OF_CONDUCT.md). Search existing issues first, then use
-the appropriate issue template. Pull requests should explain the problem and
-approach, remain focused, include or update tests, pass the required workflows,
-and document user-visible or breaking changes.
-
-## Contributors
-
-Thank you to everyone who helps improve Liberu.
-
-<a href="https://github.com/liberusoftware/module-ecommerce-loyalty-filament/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=liberusoftware/module-ecommerce-loyalty-filament" alt="Contributors to liberusoftware/module-ecommerce-loyalty-filament">
-</a>
-
-[View the full contributors graph](https://github.com/liberusoftware/module-ecommerce-loyalty-filament/graphs/contributors).
+MIT.

@@ -1,0 +1,34 @@
+{
+    "name": "ecommerce-loyalty-filament",
+    "version": "0.1.0",
+    "description": "The loyalty desk: programmes and their liability, a member's replayed statement showing which lot every debit drew from, rewards, redemptions and the ledgers that need reconciliation.",
+    "category": "presentation",
+    "provider": "Liberu\\Ecommerce\\Loyalty\\Filament\\LoyaltyFilamentServiceProvider",
+    "requires": {
+        "packages": {
+            "liberusoftware/ecommerce-loyalty": "^0.1"
+        }
+    },
+    "presentation": {
+        "filament": {
+            "admin": [
+                "Liberu\\Ecommerce\\Loyalty\\Filament\\LoyaltyPlugin"
+            ]
+        }
+    },
+    "features": [
+        "There is no balance column anywhere in this panel: a balance is a replay, shown on one page and never sorted on",
+        "A membership whose ledger cannot be replayed renders the entries that made it refuse, never a flag and never a number",
+        "A reconciliation queue lists every membership in the merchant whose ledger cannot be replayed",
+        "The outstanding liability names the memberships it could not read instead of folding them in at zero",
+        "Every statement debit shows which lots it drew from and how much came out of each",
+        "Expiry is run from the panel and reports what it retired and which memberships it would not touch",
+        "A goodwill award is written through the domain action, so the daily earn cap and the cause key both apply",
+        "Reversing a redemption is offered from the desk and credits the points back to their original expiry dates",
+        "No programme, tier or reward is created or edited here, because the domain publishes no action that does it",
+        "No multiplier field is offered anywhere, because the domain deliberately ships no points multiplier",
+        "A tier discount is never shown, because a tier confers standing here and the offer belongs to Promotions",
+        "Every screen states its merchant, and a reference belonging to another merchant is not found",
+        "Every unpublished Filament ability is forced closed by name, per resource and per relation manager"
+    ]
+}
